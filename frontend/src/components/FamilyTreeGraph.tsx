@@ -524,7 +524,7 @@ const TreeCanvas: React.FC<Props> = ({ version = 0 }) => {
           )}
         </div>
         <div className="tree-hint">
-          Scroll or drag any way · tap someone to centre on them, tap again for photo &amp; links · dashed = not yet confirmed
+          Drag to move · scroll or pinch to zoom · tap someone to centre on them, tap again for photo &amp; links · dashed = not yet confirmed
         </div>
       </div>
 
@@ -544,11 +544,10 @@ const TreeCanvas: React.FC<Props> = ({ version = 0 }) => {
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable={false}
-            panOnScroll
-            zoomOnScroll={false}
+            zoomOnScroll // the mouse wheel zooms on the pointer; dragging moves the tree
             zoomOnPinch
             minZoom={0.1}
-            maxZoom={1.5}
+            maxZoom={2.5}
             onlyRenderVisibleElements
             attributionPosition="bottom-left"
           >

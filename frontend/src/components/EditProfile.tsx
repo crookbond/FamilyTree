@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Person } from '../types/Person';
-import { authAPI, AuthConfig, personAPI } from '../services/api';
+import { authAPI, AuthConfig, LinkResult, OtherAccount, personAPI } from '../services/api';
 import GoogleSignIn from './GoogleSignIn';
 import PhoneSignIn from './PhoneSignIn';
 import PhotoUpload from './PhotoUpload';
@@ -23,15 +23,46 @@ const EditProfile: React.FC<EditProfileProps> = ({ onClose, onProfileUpdated }) 
     authAPI.config().then(({ data }) => setAuthConfig(data)).catch(() => undefined);
   }, []);
 
-  const linked = async (call: Promise<{ data: { user: any } }>, what: string) => {
+  // A sign-in that already has its own account: offered for joining into this one
+  const [mergeOffer, setMergeOffer] = useState<
+    { what: string; other: OtherAccount; join: () => Promise<{ data: LinkResult }> } | null
+  >(null);
+  const [joining, setJoining] = useState(false);
+
+  const linked = async (send: (merge: boolean) => Promise<{ data: LinkResult }>, what: string) => {
     setLinkErr('');
+    setLinkMsg('');
     try {
-      const { data } = await call;
+      const { data } = await send(false);
       startSession(data.user);
       setLinkMsg(`${what} added. You can now sign in with it.`);
     } catch (err: any) {
-      setLinkErr(err?.response?.data?.error || `Could not add ${what.toLowerCase()}`);
+      const body = err?.response?.data;
+      if (body?.canMerge && body.other) {
+        setMergeOffer({ what, other: body.other, join: () => send(true) });
+        return;
+      }
+      setLinkErr(body?.error || `Could not add ${what.toLowerCase()}`);
       throw err;
+    }
+  };
+
+  const joinAccounts = async () => {
+    if (!mergeOffer) return;
+    setJoining(true);
+    setLinkErr('');
+    try {
+      const { data } = await mergeOffer.join();
+      startSession(data.user);
+      setMergeOffer(null);
+      setLinkMsg(`Accounts joined. Google and your mobile number now both open this account.` +
+        (data.note ? ` ${data.note}` : ''));
+      // the tree may have changed (two profiles of you became one): load it afresh
+      setTimeout(() => window.location.reload(), data.note ? 6000 : 2500);
+    } catch (err: any) {
+      setLinkErr(err?.response?.data?.error || 'Could not join the accounts');
+    } finally {
+      setJoining(false);
     }
   };
   const [loading, setLoading] = useState(true);
@@ -325,7 +356,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ onClose, onProfileUpdated }) 
                     clientId={authConfig.googleClientId}
                     text="signin_with"
                     onError={setLinkErr}
-                    onCredential={(cred) => linked(authAPI.linkGoogle(cred), 'Google')}
+                    onCredential={(cred) => linked((merge) => authAPI.linkGoogle(cred, merge), 'Google')}
                   />
                 ) : (
                   <p className="profile-hint">Not available on this server.</p>
@@ -339,12 +370,36 @@ const EditProfile: React.FC<EditProfileProps> = ({ onClose, onProfileUpdated }) 
                   <PhoneSignIn
                     config={authConfig.firebase}
                     submitLabel="Add this number"
-                    onToken={(t) => linked(authAPI.linkPhone(t), 'Mobile number')}
+                    onToken={(t) => linked((merge) => authAPI.linkPhone(t, merge), 'Mobile number')}
                   />
                 ) : (
                   <p className="profile-hint">Not available on this server.</p>
                 )}
               </div>
+              {mergeOffer && (
+                <div className="merge-offer">
+                  <p>
+                    <strong>This {mergeOffer.what === 'Google' ? 'Google account' : 'mobile number'} already
+                    has its own FamilyTree account</strong>
+                    {mergeOffer.other.name ? `: ${mergeOffer.other.name}` : ''}
+                    {mergeOffer.other.profile ? `, profile ${mergeOffer.other.profile}` : ''}
+                    {mergeOffer.other.peopleAdded ? `, ${mergeOffer.other.peopleAdded} people added` : ''}.
+                  </p>
+                  <p>
+                    If both accounts are yours, join them into one. Everything from the other account
+                    moves here (the people it added, its conversation and pictures), your two profiles
+                    become one, and either way of signing in opens this account. This can't be undone.
+                  </p>
+                  <div className="merge-actions">
+                    <button type="button" className="btn-save" disabled={joining} onClick={joinAccounts}>
+                      {joining ? 'Joining...' : 'Join the accounts'}
+                    </button>
+                    <button type="button" className="btn-cancel" disabled={joining} onClick={() => setMergeOffer(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
               {linkMsg && <div className="profile-success">{linkMsg}</div>}
               {linkErr && <div className="profile-error">{linkErr}</div>}
             </div>

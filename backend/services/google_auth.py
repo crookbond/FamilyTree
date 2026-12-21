@@ -134,8 +134,10 @@ def link(service, user_id: str, claims: dict) -> dict:
     with service.driver.session(database=service.database) as s:
         other = s.run("""MATCH (u:User) WHERE (u.googleSub = $sub OR toLower(u.email) = $email) AND u.id <> $id
                          RETURN u.id AS id LIMIT 1""", sub=sub, email=email, id=user_id).single()
-        if other:
-            raise GoogleAuthError('This Google account already belongs to another account', 409)
+        if other:  # the same person may have two accounts: the caller can offer to join them
+            err = GoogleAuthError('This Google account already has its own FamilyTree account', 409)
+            err.other_id = other['id']
+            raise err
         mine = s.run("MATCH (u:User {id: $id}) RETURN u.googleSub AS sub", id=user_id).single()
         if not mine:
             raise GoogleAuthError('Account not found', 404)

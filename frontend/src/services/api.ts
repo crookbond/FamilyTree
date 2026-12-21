@@ -84,6 +84,21 @@ export type PhoneSignInResult =
   | { needName: true; phone: string }
   | { success: boolean; created: boolean; user: User; needName?: undefined };
 
+export interface LinkResult {
+  success: boolean;
+  merged?: boolean;
+  note?: string | null;
+  user: User;
+}
+
+// The other account, when a sign-in being added already has one (409 with canMerge)
+export interface OtherAccount {
+  name: string;
+  signIn: string;
+  profile: string | null;
+  peopleAdded: number;
+}
+
 export const authAPI = {
   login: (credentials: LoginCredentials) =>
     api.post<{ success: boolean; user: User }>('/auth/login', credentials),
@@ -94,8 +109,11 @@ export const authAPI = {
     api.post<{ success: boolean; created: boolean; user: User }>('/auth/google', { credential }),
   phone: (idToken: string, firstName?: string, lastName?: string) =>
     api.post<PhoneSignInResult>('/auth/phone', { idToken, firstName, lastName }),
-  linkPhone: (idToken: string) => api.post<{ success: boolean; user: User }>('/auth/phone/link', { idToken }),
-  linkGoogle: (credential: string) => api.post<{ success: boolean; user: User }>('/auth/google/link', { credential }),
+  // merge: true joins the other sign-in's own account into this one (after the person agreed)
+  linkPhone: (idToken: string, merge = false) =>
+    api.post<LinkResult>('/auth/phone/link', { idToken, merge }),
+  linkGoogle: (credential: string, merge = false) =>
+    api.post<LinkResult>('/auth/google/link', { credential, merge }),
 };
 
 // Looking after a profile: who may edit, the steward, disputes, history (backend/services/stewardship.py)

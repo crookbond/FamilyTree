@@ -339,3 +339,15 @@
   margin: 4px 0 0;
   color: #166534;
 }
+
+.merge-offer {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #f6ad55;
+  background: #fffaf0;
+  border-radius: 8px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.merge-offer p { margin: 0 0 8px; }
+.merge-actions { display: flex; gap: 10px; margin-top: 10px; }

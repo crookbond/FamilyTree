@@ -139,8 +139,10 @@ def link(service, user_id: str, claims: dict) -> dict:
     with service.driver.session(database=service.database) as s:
         other = s.run("""MATCH (u:User) WHERE (u.phoneSub = $sub OR u.phone = $phone) AND u.id <> $id
                          RETURN u.id AS id LIMIT 1""", sub=sub, phone=phone, id=user_id).single()
-        if other:
-            raise PhoneAuthError('This phone number already belongs to another account', 409)
+        if other:  # the same person may have two accounts: the caller can offer to join them
+            err = PhoneAuthError('This mobile number already has its own FamilyTree account', 409)
+            err.other_id = other['id']
+            raise err
         rec = s.run("""MATCH (u:User {id: $id})
                        SET u.phone = $phone, u.phoneSub = $sub, u.phoneVerified = true,
                            u.phoneLinkedAt = $now

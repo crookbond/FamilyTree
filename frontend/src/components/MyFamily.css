@@ -14,6 +14,41 @@
   overflow: auto;
   padding: 12px 8px 72px;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y; /* one finger scrolls; two fingers zoom the family, not the page */
+  cursor: grab;
+}
+
+.myfamily-scroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.zoom-buttons {
+  position: absolute;
+  left: 12px;
+  bottom: 16px;
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+}
+
+.zoom-buttons button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 22px;
+  line-height: 1;
+  color: #4a5568;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.zoom-buttons .zoom-reset {
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .myfamily-svg {

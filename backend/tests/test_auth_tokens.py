@@ -49,11 +49,12 @@ try:
     t.claim(vp, victim)
     status, body = t.call_raw('POST', f'/persons/{vp}/toggle-privacy', headers=bearer(token),
                               body={'userId': victim})
-    t.check("a userId in the body cannot act as someone else (403)", status == 403, (status, body))
+    t.check("a userId in the body cannot act as someone else (403, or 404 outside your family)", status in (403, 404), (status, body))
     status, body = t.call_raw('DELETE', f'/persons/{vp}?userId={victim}', headers=bearer(token))
-    t.check("...nor delete their profile (403)", status == 403 and t.get(vp, victim)[0] == 200, (status, body))
-    a = t.make_person(victim, 'A')['id']
-    b = t.make_person(victim, 'B')['id']
+    t.check("...nor delete their profile (403/404)", status in (403, 404) and t.get(vp, victim)[0] == 200, (status, body))
+    # people the token holder may reach (their own family); the body still names the victim
+    a = t.make_person(reg['id'], 'A')['id']
+    b = t.make_person(reg['id'], 'B')['id']
     status, rel = t.call_raw('POST', '/relationships', headers=bearer(token),
                              body={'type': 'spouse', 'fromPersonId': a, 'toPersonId': b, 'userId': victim})
     added_by = t.db("MATCH (:Person {id: $a})-[r:SPOUSE_OF]-() RETURN r.createdBy AS c", a=a)

@@ -1,7 +1,8 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FamilyTree, TreePerson, treeAPI } from '../services/api';
 import PersonPictures from './PersonPictures';
 import './FamilyTreeGraph.css';
+import { useZoomPan } from './useZoomPan';
 import './MyFamily.css';
 
 /*
@@ -393,6 +394,12 @@ const MyFamily: React.FC<Props> = ({ version = 0 }) => {
   const layout = useMemo(() => (tree ? layoutFamily(tree) : null), [tree]);
   const scroller = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [scrollBox, setScrollBox] = useState<HTMLDivElement | null>(null);
+  const { zoom, zoomIn, zoomOut, reset } = useZoomPan(scrollBox, svgRef);
+  const setScroller = useCallback((el: HTMLDivElement | null) => {
+    (scroller as React.MutableRefObject<HTMLDivElement | null>).current = el;
+    setScrollBox(el);
+  }, []);
 
   // a family wider than the screen scrolls sideways: start with the person in the middle
   const centredOn = useRef<string | null>(null);
@@ -428,7 +435,7 @@ const MyFamily: React.FC<Props> = ({ version = 0 }) => {
             'My family'
           )}
         </div>
-        <div className="tree-hint">Tap someone to see their family · tap the person in the middle for photo &amp; links · dashed = not yet confirmed</div>
+        <div className="tree-hint">Tap someone to see their family · tap the person in the middle for photo &amp; links · pinch or scroll to zoom · dashed = not yet confirmed</div>
       </div>
 
       {error ? (
@@ -436,13 +443,20 @@ const MyFamily: React.FC<Props> = ({ version = 0 }) => {
       ) : !layout ? (
         <div className="tree-loading">Loading your family...</div>
       ) : (
-        <div className="myfamily-scroll" ref={scroller}>
+        <div
+          className="myfamily-scroll"
+          ref={setScroller}
+        >
           <svg
             ref={svgRef}
             className="myfamily-svg"
             viewBox={`0 0 ${layout.width} ${layout.height}`}
-            // fits the screen when it can; never so small that the nearest cards drop under ~100px
-            style={{ width: `max(100%, ${Math.round(layout.width * 0.75)}px)`, maxWidth: layout.width * 1.2 }}
+            // at zoom 1 it fits the screen when it can, never so small that the nearest cards drop under
+            // ~100px; the wheel, a pinch or the buttons make it larger or smaller from there
+            style={{
+              width: `calc(max(100%, ${Math.round(layout.width * 0.75)}px) * ${zoom})`,
+              maxWidth: layout.width * 1.2 * zoom,
+            }}
             role="img"
             aria-label={rootPerson ? `Family of ${rootPerson.firstName} ${rootPerson.lastName}` : 'Family'}
           >
@@ -492,6 +506,17 @@ const MyFamily: React.FC<Props> = ({ version = 0 }) => {
           onClose={() => setPicturesFor(null)}
           onChanged={() => setLocalVersion((v) => v + 1)}
         />
+      )}
+      {layout && (
+        <div className="zoom-buttons" role="group" aria-label="Zoom">
+          <button onClick={zoomIn} aria-label="Zoom in" title="Zoom in (or scroll the mouse wheel, or pinch)">+</button>
+          <button onClick={zoomOut} aria-label="Zoom out" title="Zoom out">−</button>
+          {Math.abs(zoom - 1) > 0.01 && (
+            <button onClick={reset} aria-label="Reset zoom" title="Back to the normal size" className="zoom-reset">
+              {Math.round(zoom * 100)}%
+            </button>
+          )}
+        </div>
       )}
       {awayFromMe && (
         <button className="btn-back-me" onClick={() => setRootId(myId!)}>

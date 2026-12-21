@@ -6,7 +6,7 @@ from api.auth_middleware import require_auth, optional_auth, issue_token
 from services import assistant as assistant_module
 from services import cache
 from services.photos import Photos, PhotoError
-from services import google_auth, phone_auth
+from services import google_auth, phone_auth, account_merge
 from services.stewardship import Stewardship, CareError
 from services import visibility
 from api import auth_middleware
@@ -684,11 +684,10 @@ def register_routes(app):
         data = request.get_json(silent=True) or {}
         try:
             claims = google_auth.check_token(data.get('credential'))
-            google_auth.link(neo4j_service, request.current_user.id, claims)
         except google_auth.GoogleAuthError as e:
             return jsonify({'error': str(e)}), e.status
-        user = neo4j_service.get_user_by_id(request.current_user.id)
-        return jsonify({'success': True, 'user': {**user.to_dict(), 'token': issue_token(user.id)}}), 200
+        return _link_or_merge(lambda uid: google_auth.link(neo4j_service, uid, claims),
+                              google_auth.GoogleAuthError, data.get('merge') is True)
 
     @app.route('/api/auth/phone', methods=['POST'])
     def phone_login():
@@ -715,11 +714,36 @@ def register_routes(app):
         data = request.get_json(silent=True) or {}
         try:
             claims = phone_auth.check_token(data.get('idToken'))
-            phone_auth.link(neo4j_service, request.current_user.id, claims)
         except phone_auth.PhoneAuthError as e:
             return jsonify({'error': str(e)}), e.status
-        user = neo4j_service.get_user_by_id(request.current_user.id)
-        return jsonify({'success': True, 'user': {**user.to_dict(), 'token': issue_token(user.id)}}), 200
+        return _link_or_merge(lambda uid: phone_auth.link(neo4j_service, uid, claims),
+                              phone_auth.PhoneAuthError, data.get('merge') is True)
+
+    def _link_or_merge(link, error_type, merge: bool):
+        """Add a sign-in to this account. If it already has an account of its own, the person
+        has now proved both are theirs: say so (canMerge), and join them when asked again with
+        merge: true (rules: services/account_merge.py)."""
+        me, note, merged = request.current_user.id, None, False
+        try:
+            link(me)
+        except error_type as e:
+            other = getattr(e, 'other_id', None)
+            if not other:
+                return jsonify({'error': str(e)}), e.status
+            if not merge:
+                return jsonify({'error': str(e), 'canMerge': True,
+                                'other': account_merge.summary(neo4j_service, other)}), 409
+            try:
+                result = account_merge.merge(neo4j_service, me, other)
+                me, note, merged = result['userId'], result['note'], True
+                link(me)  # anything the other account lacked (e.g. an email-only account)
+            except account_merge.MergeError as m:
+                return jsonify({'error': str(m)}), m.status
+            except error_type as e2:
+                return jsonify({'error': str(e2)}), e2.status
+        user = neo4j_service.get_user_by_id(me)
+        return jsonify({'success': True, 'merged': merged, 'note': note,
+                        'user': {**user.to_dict(), 'token': issue_token(user.id)}}), 200
 
     @app.route('/api/auth/verify-email/<token>', methods=['GET'])
     def verify_email(token):
