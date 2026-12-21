@@ -26,6 +26,8 @@ from services.chat_log import ChatLog  # noqa: E402
 chat_log = ChatLog(neo4j_service)
 from services.invites import Invites, InviteError  # noqa: E402
 invites = Invites(neo4j_service)
+from services.contact_match import ContactMatches, MatchError  # noqa: E402
+contact_matches = ContactMatches(neo4j_service)
 photos = Photos(neo4j_service, family_assistant.graph)
 stewardship = Stewardship(neo4j_service)
 photos.stewardship = stewardship  # a deceased profile's picture follows the same rule
@@ -1053,6 +1055,31 @@ def register_routes(app):
     @require_auth
     def invite_cancel(token):
         return _invite_call(lambda: invites.cancel(token, request.current_user.id))
+
+    # ---- "Is this you?": a relative recorded your number or email (rules: services/contact_match.py)
+    def _match_call(fn):
+        try:
+            return jsonify(fn()), 200
+        except MatchError as e:
+            return jsonify({'error': str(e)}), e.status
+
+    @app.route('/api/contact-matches', methods=['GET'])
+    @require_auth
+    def contact_matches_list():
+        return _match_call(lambda: contact_matches.for_user(request.current_user.id))
+
+    @app.route('/api/contact-matches/<match_id>', methods=['POST'])
+    @require_auth
+    def contact_match_answer(match_id):
+        yes = (request.get_json(silent=True) or {}).get('yes')
+        if not isinstance(yes, bool):
+            return jsonify({'error': 'Say yes or no'}), 400
+        return _match_call(lambda: contact_matches.answer(match_id, request.current_user.id, yes))
+
+    @app.route('/api/contact-matches/<match_id>/seen', methods=['POST'])
+    @require_auth
+    def contact_match_seen(match_id):
+        return _match_call(lambda: contact_matches.seen(match_id, request.current_user.id))
 
     # Parent claim routes
     @app.route('/api/parent-claims', methods=['POST'])

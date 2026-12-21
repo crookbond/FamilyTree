@@ -158,8 +158,15 @@ def _phone_key(value) -> str:
     return re.sub(r'\D', '', str(value or '')).lstrip('0')
 
 
+def same_phone(recorded, verified) -> bool:
+    """Is the number family recorded on a profile this verified number? The full number, or one
+    typed without the country code."""
+    have, want = _phone_key(recorded), _phone_key(verified)
+    return bool(have and want and len(have) >= 8
+                and (have == want or (want.endswith(have) and len(want) - len(have) <= 3)))
+
+
 def _claim_or_create_profile(service, user: dict, phone: str):
-    want = _phone_key(phone)
     with service.driver.session(database=service.database) as s:
         rows = s.run("""MATCH (p:Person) WHERE p.claimedBy IS NULL AND p.misc IS NOT NULL
                           AND p.misc CONTAINS 'phone'
@@ -169,9 +176,7 @@ def _claim_or_create_profile(service, user: dict, phone: str):
             misc = json.loads(r['misc'] or '{}')
         except ValueError:
             continue
-        have = _phone_key(misc.get('phone'))
-        # match the full number, or a number family typed without the country code
-        if have and len(have) >= 8 and (have == want or (want.endswith(have) and len(want) - len(have) <= 3)):
+        if same_phone(misc.get('phone'), phone):
             misc['phoneVerified'] = True
             service.update_person(r['id'], {'claimedBy': user['id'], 'misc': misc})
             return

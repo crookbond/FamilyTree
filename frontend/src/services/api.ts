@@ -235,6 +235,26 @@ export const inviteAPI = {
   startTree: (fields: { firstName: string; lastName: string; gender?: string }) => api.post<Person>('/me/start', fields),
 };
 
+// "Is this you?": a relative recorded your phone number or email on a profile
+export interface ContactQuestion {
+  id: string;
+  via: 'phone' | 'email';
+  personName: string;
+  addedBy: string;
+  willMerge: boolean; // you already have a profile, which would be joined into this one
+}
+export interface ContactNote {
+  id: string;
+  via: 'phone' | 'email';
+  personName: string;
+}
+export const contactMatchAPI = {
+  list: () => api.get<{ questions: ContactQuestion[]; notes: ContactNote[] }>('/contact-matches'),
+  answer: (id: string, yes: boolean) =>
+    api.post<{ success: boolean; personId?: string; merged?: boolean; declined?: boolean }>(`/contact-matches/${id}`, { yes }),
+  seen: (id: string) => api.post(`/contact-matches/${id}/seen`, {}),
+};
+
 // Link verification: confirm, reject, cite and resolve family links
 export const linkAPI = {
   review: () => api.get<LinkReview>('/links/review'),

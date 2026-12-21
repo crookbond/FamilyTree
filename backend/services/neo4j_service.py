@@ -86,6 +86,17 @@ PERSON_PROPS = ('firstName', 'lastName', 'location', 'birthday', 'birthDate', 'd
 HISTORY_FIELDS = tuple(k for k in PERSON_PROPS if k not in ('claimedBy', 'isPrivate', 'misc'))
 
 
+def _contact(misc) -> tuple:
+    """The phone and email recorded in a misc value (JSON text or dict)."""
+    if isinstance(misc, str):
+        try:
+            misc = json.loads(misc or '{}')
+        except ValueError:
+            misc = {}
+    misc = misc if isinstance(misc, dict) else {}
+    return (str(misc.get('phone') or '').strip(), str(misc.get('email') or '').strip().lower())
+
+
 def is_deceased(node) -> bool:
     """Marked deceased, or has a death date or place."""
     return bool(node.get('deceased') or node.get('deathDate') or node.get('deathPlace'))
@@ -696,6 +707,9 @@ class Neo4jService:
                 return None
             old = dict(rec['old'])
             t.run("MATCH (p:Person {id: $id}) SET p += $props", id=person_id, props=props)
+            if actor and 'misc' in props and _contact(old.get('misc')) != _contact(props['misc']):
+                # who recorded a phone or email, for services/contact_match.py's question
+                t.run("MATCH (p:Person {id: $id}) SET p.contactAddedBy = $by", id=person_id, by=actor)
             blank = lambda v: None if v == '' else v
             changes = [{'field': k, 'from': old.get(k), 'to': props[k]} for k in HISTORY_FIELDS
                        if k in props and blank(old.get(k)) != blank(props[k])]

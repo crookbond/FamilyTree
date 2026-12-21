@@ -5,6 +5,7 @@ import FamilyTreeGraph from './FamilyTreeGraph';
 import MyFamily from './MyFamily';
 import EditProfile from './EditProfile';
 import ReviewLinks from './ReviewLinks';
+import ContactQuestion from './ContactQuestion';
 import FamilyAssistant from './FamilyAssistant';
 import { linkAPI } from '../services/api';
 import { useFamilyChanges } from '../hooks/useFamilyChanges';
@@ -190,6 +191,8 @@ const Dashboard: React.FC = () => {
           )}
         </main>
       </div>
+
+      <ContactQuestion />
 
       {showReview && (
         <ReviewLinks

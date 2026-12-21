@@ -14,7 +14,8 @@ Who may invite for a person (living, not yet claimed by anyone):
   - the site admin (ADMIN_USER_IDS).
 
 (Signing in with an email or phone number that a relative recorded on a profile also takes
-that profile, see google_auth/phone_auth: recording someone's contact details is an invite too.)
+that profile, see google_auth/phone_auth: recording someone's contact details is an invite too.
+Someone who already has an account is asked "Is this you?" instead: services/contact_match.py.)
 
 Stored as (:ClaimInvite {token, personId, createdBy, createdAt, expiresAt, status}).
 One link per person at a time: asking again returns the same link until it is used or expires.
@@ -153,8 +154,10 @@ class Invites:
                 out['mode'] = 'claim'
         return out
 
-    def accept(self, token: str, user_id: str) -> dict:
-        inv, p = self._check(token)
+    def become(self, p: dict, user_id: str) -> dict:
+        """user_id becomes person p: takes the profile, or has their own profile merged into it
+        (everyone they added comes along). Open invite links for p stop working.
+        Also used by services/contact_match.py when someone says "yes, this is me"."""
         mine = self.service.find_person_claimed_by(user_id)
         if mine == p['id']:
             raise InviteError('This is already you.', 409)
@@ -165,11 +168,21 @@ class Invites:
             self.service.update_person(p['id'], {'claimedBy': user_id}, user_id)
             result, kept = {}, p['id']
         with self._session() as s:
-            s.run("""MATCH (i:ClaimInvite {token: $t})
-                     SET i.status = 'accepted', i.acceptedBy = $u, i.acceptedAt = $now""",
-                  t=token, u=user_id, now=time.time()).consume()
-            # other open links for the same person stop working
             s.run("""MATCH (i:ClaimInvite {personId: $p, status: 'pending'}) SET i.status = 'cancelled'""",
                   p=p['id']).consume()
         return {'success': True, 'personId': kept, 'merged': bool(mine),
                 **({'skippedLinks': result['skippedLinks']} if result.get('skippedLinks') else {})}
+
+    def accept(self, token: str, user_id: str) -> dict:
+        inv, p = self._check(token)
+        with self._session() as s:  # mark it used first, so become() doesn't cancel it
+            s.run("""MATCH (i:ClaimInvite {token: $t})
+                     SET i.status = 'accepted', i.acceptedBy = $u, i.acceptedAt = $now""",
+                  t=token, u=user_id, now=time.time()).consume()
+        try:
+            return self.become(p, user_id)
+        except Exception:
+            with self._session() as s:
+                s.run("MATCH (i:ClaimInvite {token: $t}) SET i.status = 'pending' REMOVE i.acceptedBy, i.acceptedAt",
+                      t=token).consume()
+            raise
