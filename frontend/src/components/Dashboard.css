@@ -298,13 +298,12 @@
   }
 
   .dashboard-content > .family-assistant {
-    flex: 0 0 30%;
-    min-width: 320px;
+    flex: 0 0 var(--chat-w, 30%); /* --chat-w: set by dragging the divider */
+    min-width: 280px;
     max-width: none;
     margin: 0;
     border-radius: 0;
     box-shadow: none;
-    border-right: 1px solid #e2e8f0;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -439,5 +438,40 @@
 
   .dashboard-content > .family-assistant .fa-header {
     margin-bottom: 4px;
+  }
+}
+
+/* The draggable line between the chat and the family (desktop only) */
+.dashboard-divider {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-divider {
+    display: block;
+    flex: 0 0 9px;
+    margin: 0 -4px; /* a wide grip, drawn as a thin line */
+    position: relative;
+    z-index: 5;
+    cursor: col-resize;
+    touch-action: none;
+    background: linear-gradient(to right, transparent 4px, #e2e8f0 4px, #e2e8f0 5px, transparent 5px);
+  }
+
+  .dashboard-divider:hover,
+  .dashboard-divider:focus-visible,
+  body.is-resizing .dashboard-divider {
+    outline: none;
+    background: linear-gradient(to right, transparent 3px, #667eea 3px, #667eea 6px, transparent 6px);
+  }
+
+  body.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  body.is-resizing iframe,
+  body.is-resizing .dashboard-main {
+    pointer-events: none; /* the drag stays with the divider */
   }
 }

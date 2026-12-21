@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import FamilyView from './FamilyView';
 import FamilyTreeGraph from './FamilyTreeGraph';
@@ -27,6 +27,59 @@ const Dashboard: React.FC = () => {
   const [showReview, setShowReview] = useState(false);
   const [reviewCount, setReviewCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Desktop: the line between the chat and the family can be dragged; the width is remembered.
+  // (Phones have their own handle under the chat, in FamilyAssistant.)
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [chatWidth, setChatWidth] = useState<number | null>(() => {
+    const saved = Number(localStorage.getItem('chatWidth'));
+    return saved > 0 ? saved : null;
+  });
+  const widthLimits = () => {
+    const total = contentRef.current?.clientWidth || window.innerWidth;
+    return { min: 280, max: Math.max(320, total - 360) }; // always leave the family some room
+  };
+  const clampWidth = (w: number) => {
+    const { min, max } = widthLimits();
+    return Math.round(Math.min(max, Math.max(min, w)));
+  };
+  const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    const box = contentRef.current;
+    if (!box) return;
+    e.preventDefault();
+    const left = box.getBoundingClientRect().left;
+    const divider = e.currentTarget;
+    divider.setPointerCapture(e.pointerId);
+    document.body.classList.add('is-resizing');
+    const move = (ev: PointerEvent) => setChatWidth(clampWidth(ev.clientX - left));
+    const up = () => {
+      divider.removeEventListener('pointermove', move);
+      divider.removeEventListener('pointerup', up);
+      divider.removeEventListener('pointercancel', up);
+      document.body.classList.remove('is-resizing');
+      setChatWidth((w) => {
+        if (w) localStorage.setItem('chatWidth', String(w));
+        return w;
+      });
+    };
+    divider.addEventListener('pointermove', move);
+    divider.addEventListener('pointerup', up);
+    divider.addEventListener('pointercancel', up);
+  };
+  const resizeByKey = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 80 : 20;
+    const now = chatWidth ?? contentRef.current?.querySelector('.family-assistant')?.clientWidth ?? 400;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const w = clampWidth(now + (e.key === 'ArrowRight' ? step : -step));
+      setChatWidth(w);
+      localStorage.setItem('chatWidth', String(w));
+    }
+  };
+  const resetWidth = () => {
+    setChatWidth(null);
+    localStorage.removeItem('chatWidth');
+  };
 
   // How many items in "Review my links" need an answer
   const loadReviewCount = useCallback(async () => {
@@ -109,8 +162,24 @@ const Dashboard: React.FC = () => {
         </div>
       </nav>
 
-      <div className="dashboard-content" onClick={() => menuOpen && setMenuOpen(false)}>
+      <div
+        className="dashboard-content"
+        ref={contentRef}
+        style={chatWidth ? ({ '--chat-w': `${chatWidth}px` } as React.CSSProperties) : undefined}
+        onClick={() => menuOpen && setMenuOpen(false)}
+      >
         <FamilyAssistant onChanged={changedHere} />
+        <div
+          className="dashboard-divider"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Drag to change the width of the chat"
+          title="Drag to resize · double-click for the normal width"
+          tabIndex={0}
+          onPointerDown={startResize}
+          onDoubleClick={resetWidth}
+          onKeyDown={resizeByKey}
+        />
         <main className="dashboard-main">
           {viewMode === 'family' ? (
             <MyFamily version={refreshKey} />
