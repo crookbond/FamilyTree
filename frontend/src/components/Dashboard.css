@@ -1,0 +1,443 @@
+.dashboard {
+  min-height: 100vh;
+  background: #f5f7fa;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-nav {
+  background: white;
+  padding: 15px 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-brand h1 {
+  margin: 0;
+  color: #333;
+  font-size: 24px;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.view-toggle {
+  display: flex;
+  background: #f0f0f0;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.view-btn {
+  white-space: nowrap;
+  padding: 8px 20px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  transition: all 0.3s;
+}
+
+.view-btn:hover {
+  color: #333;
+}
+
+.view-btn.active {
+  background: white;
+  color: #667eea;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.user-name {
+  color: #666;
+  font-size: 14px;
+}
+
+.btn-edit-profile {
+  padding: 8px 16px;
+  background: #f0f0f0;
+  color: #333;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.btn-edit-profile:hover {
+  background: #e0e0e0;
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.btn-logout {
+  padding: 8px 16px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.btn-logout:hover {
+  background: #5568d3;
+}
+
+.dashboard-content {
+  flex: 1;
+  overflow: auto;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-short,
+.nav-mobile-actions {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .dashboard-nav {
+    padding: 12px 16px;
+  }
+
+  .nav-controls {
+    gap: 16px;
+  }
+
+  .user-name {
+    display: none;
+  }
+}
+
+/* Phones: one short bar, extra actions behind a menu */
+@media (max-width: 640px) {
+  .dashboard-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 12px;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+
+  .nav-brand {
+    justify-content: space-between;
+  }
+
+  .nav-brand h1 {
+    font-size: 20px;
+  }
+
+  .brand-long {
+    display: none;
+  }
+
+  .brand-short {
+    display: inline;
+  }
+
+  .nav-mobile-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-icon-btn {
+    position: relative;
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-menu-btn {
+    font-size: 18px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .nav-controls {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .view-toggle {
+    width: 100%;
+  }
+
+  .view-btn {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .user-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 200;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 200px;
+    padding: 12px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .user-menu.open {
+    display: flex;
+  }
+
+  .user-menu .user-name {
+    display: block;
+    text-align: center;
+  }
+
+  .user-menu .btn-review {
+    display: none;
+  }
+
+  .user-menu .btn-edit-profile {
+    width: 100%;
+    min-height: 40px;
+    font-size: 15px;
+  }
+
+  /* Logout is rare: a small quiet link, not a big button */
+  .user-menu .btn-logout {
+    align-self: center;
+    padding: 6px 10px;
+    background: none;
+    color: #718096;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: underline;
+  }
+}
+
+/* Phones held sideways: wide but short, so the bar must not eat the screen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dashboard-nav {
+    position: static;
+    padding: 6px 16px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  .nav-brand h1 {
+    font-size: 18px;
+  }
+
+  .brand-long {
+    display: none;
+  }
+
+  .brand-short {
+    display: inline;
+  }
+
+  .view-btn,
+  .btn-edit-profile,
+  .btn-logout {
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+}
+
+/* Desktop: the chat in a column on the left (30% of the width), the family beside it.
+   Each side scrolls on its own; the page itself doesn't. */
+@media (min-width: 1024px) {
+  .dashboard {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .dashboard-content {
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dashboard-content > .family-assistant {
+    flex: 0 0 30%;
+    min-width: 320px;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dashboard-content > .family-assistant .fa-messages {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .dashboard-main {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+  }
+
+  .dashboard-main .tree-container,
+  .dashboard-main .myfamily-container {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .dashboard-main .family-view {
+    min-height: 100%;
+  }
+}
+
+/* Phones and tablets: the chat takes the top third of the screen and no more (its messages
+   scroll inside it); the family fills the rest. Again only the two parts scroll, not the page. */
+@media (max-width: 1023px) {
+  .dashboard {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .dashboard-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dashboard-content > .family-assistant {
+    flex: 0 0 auto;
+    max-height: 33.3vh;
+    max-height: var(--fa-h, 33.3dvh);
+    transition: max-height 0.25s ease;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .dashboard-content > .family-assistant .fa-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    margin-bottom: 8px;
+  }
+
+  /* showing a change to confirm or a list of people: room for it */
+  .dashboard-content > .family-assistant.fa-big {
+    max-height: 60vh;
+    max-height: var(--fa-h, 60dvh);
+  }
+
+  /* while being dragged it follows the finger exactly, at that height */
+  .dashboard-content > .family-assistant.fa-dragged {
+    height: var(--fa-h);
+    transition: none;
+  }
+
+  .dashboard-content > .family-assistant .fa-size-handle {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 22px;
+    margin: 6px 0 -6px;
+    padding: 0;
+    border-radius: 6px;
+    background: #f4f5f9;
+    border: none;
+    cursor: ns-resize;
+    touch-action: none; /* the drag is ours, not a page scroll */
+  }
+
+  .dashboard-content > .family-assistant .fa-size-handle span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: #cbd2dd;
+  }
+
+  .dashboard-content > .family-assistant .fa-hint {
+    display: none;
+  }
+
+  .dashboard-content > .family-assistant .fa-form,
+  .dashboard-content > .family-assistant .fa-header,
+  .dashboard-content > .family-assistant .fa-examples {
+    flex: none;
+  }
+
+  .dashboard-main {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .dashboard-main .tree-container,
+  .dashboard-main .myfamily-container {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .dashboard-main .family-view {
+    min-height: 100%;
+  }
+}
+
+/* phones held sideways: a third is very little, so the chat drops its title */
+@media (max-width: 1023px) and (max-height: 500px) {
+  .dashboard-content > .family-assistant .fa-header h2 {
+    display: none;
+  }
+
+  .dashboard-content > .family-assistant .fa-header {
+    margin-bottom: 4px;
+  }
+}

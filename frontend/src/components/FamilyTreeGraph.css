@@ -1,0 +1,377 @@
+.tree-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 80px);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  background: #f5f7fa;
+}
+
+.tree-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tree-title {
+  font-size: 15px;
+  color: #2d3748;
+}
+
+.tree-count {
+  margin-left: 8px;
+  font-size: 12px;
+  color: #718096;
+}
+
+.tree-depth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.tree-depth label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #4a5568;
+}
+
+.tree-depth select {
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 14px;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  background: white;
+}
+
+.tree-hint {
+  width: 100%;
+  font-size: 12px;
+  color: #718096;
+}
+
+.tree-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: none; /* the canvas handles swipes and pinches itself */
+}
+
+.btn-back-me {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  z-index: 6;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.45);
+}
+
+.tree-busy {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.tree-loading,
+.tree-error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  font-size: 18px;
+  color: #666;
+}
+
+.tree-error {
+  color: #c33;
+}
+
+.tree-node-content {
+  position: relative;
+  background: white;
+  border: 2px solid #667eea;
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tree-node-m {
+  border-color: #667eea;
+}
+
+.tree-node-f {
+  border-color: #ed64a6;
+}
+
+.tree-node-me {
+  background: #fffbea;
+}
+
+.tree-node-avatar {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #667eea;
+}
+
+.tree-node-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tree-node-initials {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.tree-node-name {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+  font-size: 13px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tree-node-date {
+  font-size: 12px;
+  color: #666;
+}
+
+/* React Flow custom styles */
+.react-flow__node {
+  cursor: pointer;
+}
+
+.react-flow__node.selected {
+  box-shadow: 0 0 0 3px #667eea;
+}
+
+.react-flow__edge-path {
+  stroke: #667eea;
+  stroke-width: 2;
+}
+
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: #667eea;
+  border: 2px solid white;
+}
+
+/* Interactive node styles */
+.tree-node-root {
+  border: 3px solid #ffd700 !important;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.5) !important;
+  position: relative;
+
+}
+
+@keyframes pulse-border {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+  }
+}
+
+.tree-node-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  color: #333;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+}
+
+
+
+.btn-reset-tree {
+  padding: 7px 14px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  transition: all 0.3s;
+}
+
+.btn-reset-tree:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+}
+
+.btn-reset-tree:active {
+  transform: translateY(0);
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+  .tree-node-content {
+    min-width: 140px;
+    padding: 12px;
+  }
+
+  .tree-node-avatar {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 8px;
+    border: 2px solid #667eea;
+  }
+
+  .tree-node-initials {
+    font-size: 20px;
+  }
+
+  .tree-node-name {
+    font-size: 12px;
+  }
+
+  .tree-node-date {
+    font-size: 11px;
+  }
+
+  .tree-controls-overlay {
+    top: 10px;
+    left: 10px;
+  }
+
+  .btn-reset-tree {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .tree-node-badge {
+    top: -8px;
+    right: -8px;
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+
+  /* Make React Flow controls touch-friendly */
+  .react-flow__controls {
+    bottom: 20px;
+    left: 10px;
+  }
+
+  .react-flow__controls-button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tree-node-content {
+    min-width: 120px;
+    padding: 10px;
+  }
+
+  .tree-node-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tree-node-initials {
+    font-size: 16px;
+  }
+
+  .tree-node-name {
+    font-size: 11px;
+  }
+
+  .tree-node-date {
+    font-size: 10px;
+  }
+
+  .btn-reset-tree {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tree-container {
+    height: calc(100vh - 110px);
+    height: calc(100dvh - 110px);
+  }
+
+  .tree-toolbar {
+    padding: 8px 12px;
+  }
+
+  .tree-depth {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .btn-reset-tree {
+    margin-left: auto;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .tree-container {
+    height: calc(100vh - 50px);
+    height: calc(100dvh - 50px);
+  }
+
+  .tree-hint {
+    display: none;
+  }
+}
+
+/* AI-generated pictures are marked with a dashed ring */
+.tree-node-ai .tree-node-avatar {
+  outline: 2px dashed #a78bfa;
+  outline-offset: 2px;
+}
+
+.tree-node-deceased {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* the initials circle follows the outline: pink for women, blue for men */
+.tree-node-f .tree-node-avatar {
+  border-color: #ed64a6;
+}
+
+.tree-node-f .tree-node-initials {
+  background: linear-gradient(135deg, #f687b3 0%, #d53f8c 100%);
+}

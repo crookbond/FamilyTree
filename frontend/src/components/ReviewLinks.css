@@ -1,0 +1,213 @@
+.review-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.review-modal {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 680px;
+  padding: 24px 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  color: #222;
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.review-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.review-close {
+  border: none;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  color: #666;
+}
+
+.review-modal section {
+  margin-top: 22px;
+}
+
+.review-modal h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.review-muted {
+  color: #6b6b6b;
+  font-size: 13px;
+  margin: 2px 0 10px;
+}
+
+.review-error {
+  background: #fdecec;
+  color: #a12020;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.review-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.review-item {
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.review-item.muted {
+  background: #fafafa;
+}
+
+.review-text {
+  font-size: 15px;
+}
+
+.review-reasons {
+  color: #6b6b6b;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.review-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.link-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: #6b6b6b;
+}
+
+.link-citation {
+  color: #2f5d2f;
+}
+
+.link-flags {
+  color: #a15c00;
+}
+
+.link-text-btn {
+  border: none;
+  background: none;
+  color: #5a67d8;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+}
+
+.cite-row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+
+.cite-row input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.link-history {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #555;
+}
+
+.btn-small {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  color: #333;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-small.primary {
+  background: #667eea;
+  border-color: #667eea;
+  color: #fff;
+}
+
+.btn-small.danger {
+  color: #b42318;
+  border-color: #f0b4ae;
+  background: #fff;
+}
+
+.btn-small:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Verification badge, also used on family cards */
+.verification-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.v-confirmed { background: #e3f4e5; color: #1f6b2c; }
+.v-pending { background: #fff4d6; color: #8a5a00; }
+.v-unverified { background: #eef0f4; color: #4a5568; }
+.v-competing { background: #fde7d6; color: #9a4a10; }
+.v-disputed { background: #fdecec; color: #a12020; }
+
+.nav-badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e53e3e;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}

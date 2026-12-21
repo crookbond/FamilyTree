@@ -1,0 +1,392 @@
+.family-view {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding: 20px;
+}
+
+.family-actions {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 1200px;
+  margin: 0 auto 16px;
+}
+
+.header {
+  background: white;
+  padding: 20px 30px;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  margin: 0;
+  color: #333;
+  font-size: 28px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-actions p {
+  margin: 0;
+  color: #666;
+}
+
+.btn-logout {
+  padding: 10px 20px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.btn-logout:hover {
+  background: #5568d3;
+}
+
+.section {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.user-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.user-section h2 {
+  color: white;
+}
+
+.section h2 {
+  margin: 0 0 20px 0;
+  color: #333;
+  font-size: 22px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+.person-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.person-card {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: #f9fafb;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.user-section .person-card {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+.person-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.person-avatar {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #667eea;
+}
+
+.user-section .person-avatar {
+  border-color: white;
+}
+
+.person-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.user-section .avatar-placeholder {
+  background: white;
+  color: #667eea;
+}
+
+.person-card h4 {
+  margin: 0 0 5px 0;
+  color: #333;
+  font-size: 16px;
+}
+
+.user-section .person-card h4 {
+  color: white;
+}
+
+.relationship-tag {
+  display: inline-block;
+  background: #667eea;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 5px 0;
+}
+
+.user-section .relationship-tag {
+  background: white;
+  color: #667eea;
+}
+
+.birth-info {
+  margin: 5px 0 0 0;
+  font-size: 13px;
+  color: #666;
+}
+
+.user-section .birth-info {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding: 50px;
+  font-size: 18px;
+  color: #666;
+}
+
+.error {
+  color: #c33;
+}
+
+.no-family {
+  text-align: center;
+  padding: 50px;
+  color: #999;
+}
+
+.no-family p {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+.btn-add-member {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.btn-add-member:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-add-first-member {
+  margin-top: 20px;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 16px;
+  transition: all 0.3s;
+}
+
+.btn-add-first-member:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+@media (max-width: 768px) {
+  .family-view {
+    padding: 15px;
+  }
+
+  .header {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+    padding: 15px 20px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .btn-logout {
+    width: 100%;
+  }
+
+  .section {
+    padding: 20px;
+    margin-bottom: 15px;
+  }
+
+  .section h2 {
+    font-size: 18px;
+  }
+
+  .person-cards {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+  }
+
+  .person-card {
+    padding: 15px;
+  }
+
+  .person-avatar {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 12px;
+  }
+
+  .avatar-placeholder {
+    font-size: 28px;
+  }
+
+  .person-card h4 {
+    font-size: 15px;
+  }
+
+  .relationship-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+  }
+
+  .birth-info {
+    font-size: 12px;
+  }
+
+  .btn-add-member,
+  .btn-add-first-member {
+    width: 100%;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .family-view {
+    padding: 10px 10px 40px;
+    min-height: 0;
+  }
+
+  .family-actions .btn-add-member {
+    width: 100%;
+  }
+
+  .header {
+    padding: 12px 15px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+  }
+
+  .section {
+    padding: 15px;
+  }
+
+  .section h2 {
+    font-size: 16px;
+  }
+
+  /* three small cards a row instead of one or two big ones */
+  .person-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .person-card {
+    padding: 10px 6px;
+    min-width: 0;
+  }
+
+  .person-card h4 {
+    overflow-wrap: anywhere;
+  }
+
+  .person-avatar {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 8px;
+  }
+
+  .avatar-placeholder {
+    font-size: 24px;
+  }
+
+  .person-card h4 {
+    font-size: 14px;
+  }
+
+  .relationship-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+
+  .birth-info {
+    font-size: 11px;
+  }
+}
+
+/* Living person nobody has signed in as yet */
+.unclaimed-badge {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #eef0f4;
+  color: #4a5568;
+  white-space: nowrap;
+}

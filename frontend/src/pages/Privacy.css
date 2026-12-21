@@ -1,0 +1,31 @@
+.privacy-page {
+  min-height: 100vh;
+  padding: 40px 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-sizing: border-box;
+}
+
+.privacy-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+  color: #2d3748;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.privacy-card h1 { margin: 0 0 4px; font-size: 1.9rem; color: #1a202c; }
+.privacy-card h2 { margin: 28px 0 8px; font-size: 1.15rem; color: #1a202c; }
+.privacy-card p, .privacy-card li { font-size: 0.97rem; }
+.privacy-card ul { padding-left: 20px; }
+.privacy-card li { margin-bottom: 10px; }
+.privacy-card a { color: #5a67d8; }
+.privacy-dates { color: #718096; font-size: 0.88rem !important; margin-top: 0; }
+.privacy-back { margin-top: 32px; }
+
+@media (max-width: 600px) {
+  .privacy-card { padding: 24px 20px; }
+}

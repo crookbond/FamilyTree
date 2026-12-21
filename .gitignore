@@ -1,0 +1,44 @@
+# ---- Secrets: never commit ----
+.env
+.env.local
+.env.*.local
+!.env.example
+# frontend/.env.test (test-mode settings, no secrets) is not matched above, so it is tracked
+
+# ---- Data backups: contain password hashes and personal family data ----
+backend/backups/
+backup/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+venv/
+venv-*/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# ---- Node / frontend ----
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# ---- Local tool settings ----
+.claude/settings.local.json
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+backend/tests/seed_data/kinship_seed.json
+
+# pictures people upload (private family photos)
+backend/uploads/
+
+# Server logs (may contain names and emails)
+backend/logs/

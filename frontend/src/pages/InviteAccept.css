@@ -1,0 +1,55 @@
+/* Opening an invite link */
+.invite-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 32px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.invite-page .auth-container {
+  min-height: auto;
+  background: none;
+  padding-top: 8px;
+}
+
+.invite-page > .invite-head {
+  color: white;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.invite-page > .invite-head h2 {
+  color: white;
+}
+
+.invite-note {
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 16px;
+  text-align: center;
+}
+
+.invite-head h2 {
+  margin: 4px 0 12px;
+}
+
+.invite-from {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.invite-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.invite-no {
+  text-align: center;
+  font-size: 14px;
+  color: #718096;
+}
